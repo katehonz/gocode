@@ -50,11 +50,11 @@ type Response struct {
 	Done    bool    `json:"done"`
 }
 
-func NewClient(baseURL string) *Client {
+func NewClient(baseURL string, timeoutSecs int) *Client {
 	return &Client{
 		BaseURL: baseURL,
 		HTTPClient: &http.Client{
-			Timeout: 120 * time.Second,
+			Timeout: time.Duration(timeoutSecs) * time.Second,
 		},
 	}
 }

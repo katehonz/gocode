@@ -1,5 +1,5 @@
 # Default model
-MODEL ?= qwen3
+MODEL ?= qwen3-coder:latest
 
 # Build variables
 LDFLAGS := -ldflags "-X github.com/katehonz/gocode/config.BuildModel=$(MODEL)"
@@ -17,7 +17,7 @@ build:
 # Model-specific builds
 build-qwen:
 	@echo "Building with Qwen model..."
-	go build -ldflags "-X github.com/katehonz/gocode/config.BuildModel=qwen3" -o gocode-qwen main.go
+	go build -ldflags "-X github.com/katehonz/gocode/config.BuildModel=qwen3-coder:latest" -o gocode-qwen main.go
 
 build-llama:
 	@echo "Building with Llama model..."

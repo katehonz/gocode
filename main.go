@@ -39,6 +39,7 @@ func main() {
 	rootCmd.Flags().StringVar(&cfg.OllamaHost, "host", cfg.OllamaHost, "Ollama server host")
 	rootCmd.Flags().StringVar(&cfg.OllamaPort, "port", cfg.OllamaPort, "Ollama server port")
 	rootCmd.Flags().StringVar(&cfg.Language, "language", cfg.Language, "Response language (english, bulgarian, russian)")
+	rootCmd.Flags().IntVar(&cfg.TimeoutSecs, "timeout", cfg.TimeoutSecs, "Request timeout in seconds")
 	rootCmd.Flags().BoolVar(&cfg.Debug, "debug", cfg.Debug, "Enable debug mode")
 
 	if err := rootCmd.Execute(); err != nil {
@@ -51,7 +52,7 @@ func runInteractive(cmd *cobra.Command, args []string) {
 	// Update URL based on potentially changed host/port
 	cfg.OllamaURL = "http://" + cfg.OllamaHost + ":" + cfg.OllamaPort
 	
-	client := ollama.NewClient(cfg.OllamaURL)
+	client := ollama.NewClient(cfg.OllamaURL, cfg.TimeoutSecs)
 	
 	// Check Ollama connection
 	s := spinner.New(spinner.CharSets[14], 100*time.Millisecond)
@@ -72,7 +73,7 @@ func runInteractive(cmd *cobra.Command, args []string) {
 	}
 	
 	headerColor.Println("🦙 GoCode Interactive Session")
-	fmt.Printf("🤖 Model: %s | 🌐 Server: %s:%s | 🌍 Language: %s\n", cfg.ModelName, cfg.OllamaHost, cfg.OllamaPort, cfg.Language)
+	fmt.Printf("🤖 Model: %s | 🌐 Server: %s:%s | 🌍 Language: %s | ⏱️ Timeout: %ds\n", cfg.ModelName, cfg.OllamaHost, cfg.OllamaPort, cfg.Language, cfg.TimeoutSecs)
 	if cfg.Debug {
 		fmt.Println("🐛 Debug mode: ON")
 	}
@@ -112,12 +113,16 @@ func runInteractive(cmd *cobra.Command, args []string) {
 		s.Prefix = "🤔 Thinking "
 		s.Start()
 
-		// Create request with tools
+		// Create request
 		request := ollama.Request{
 			Model:    cfg.ModelName,
 			Messages: messages,
 			Stream:   false,
-			Tools:    convertTools(tools.GetAvailableTools()),
+		}
+		
+		// Add tools only if model supports them
+		if cfg.SupportsTools() {
+			request.Tools = convertTools(tools.GetAvailableTools())
 		}
 
 		response, err := client.Chat(request)
@@ -128,8 +133,8 @@ func runInteractive(cmd *cobra.Command, args []string) {
 			continue
 		}
 
-		// Handle tool calls if any
-		if len(response.Message.ToolCalls) > 0 {
+		// Handle tool calls if any and if model supports tools
+		if cfg.SupportsTools() && len(response.Message.ToolCalls) > 0 {
 			fmt.Println("⚡ Executing tools...")
 			for _, toolCall := range response.Message.ToolCalls {
 				result := tools.ExecuteToolCall(convertToolCall(toolCall))

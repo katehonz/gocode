@@ -1,6 +1,6 @@
-# GoCode - AI Coding Assistant / AI Асистент за Програмиране
+# GoCode - AI Coding Assistant / AI Асистент за Програмиране / AI Помощник по Программированию
 
-[English](#english) | [Български](#bulgarian)
+[English](#english) | [Български](#bulgarian) | [Русский](#russian)
 
 ---
 
@@ -28,7 +28,7 @@ cd gocode
 # Install dependencies
 go mod download
 
-# Build with default model (qwen3)
+# Build with default model (qwen3-coder:latest)
 make build
 
 # Or build with specific model
@@ -74,6 +74,9 @@ go build -ldflags "-X github.com/katehonz/gocode/config.BuildModel=your-model" -
 
 # Enable debug mode
 ./gocode --debug
+
+# For large models (increase timeout)
+./gocode --timeout 600 --model qwen3-coder:latest
 ```
 
 #### Environment variables
@@ -91,6 +94,9 @@ export OLLAMA_MODEL=llama3.2
 # Enable debug mode
 export DEBUG=true
 
+# Set timeout for large models (in seconds)
+export OLLAMA_TIMEOUT=600
+
 ./gocode
 ```
 
@@ -103,11 +109,15 @@ make run OLLAMA_HOST=192.168.1.100 OLLAMA_PORT=11434
 
 ### Available Tools
 
+When using models that support function calling, GoCode provides these tools:
+
 1. **create_file** - Create new files with content
 2. **run_command** - Execute safe shell commands (ls, pwd, echo, cat, grep, find, go, make, git)
 3. **read_file** - Read file contents
 4. **edit_file** - Edit files by replacing content
 5. **search_files** - Search files using grep
+
+*Note: Tools are only available with compatible models (see Model Compatibility below)*
 
 ### Project Structure
 
@@ -148,11 +158,26 @@ The tool includes safety checks for command execution. Only whitelisted commands
 - ls, pwd, echo, cat, grep, find
 - go, make, git
 
+### Model Compatibility
+
+GoCode automatically detects whether a model supports function calling (tools):
+
+#### ✅ Models with Tools Support
+- `llama3.2` (all variants: 1b, 3b, latest)
+- `qwen2.5-coder` 
+- `mistral` (latest)
+
+#### ❌ Models without Tools Support
+- `qwen3-coder:latest` (chat only)
+- Most older models
+
+When using models without tools support, GoCode works as a standard chat interface.
+
 ### Requirements
 
 - Go 1.21 or higher
 - Ollama running locally or remotely
-- A model that supports tool calling (e.g., qwen3, llama3.2)
+- Any Ollama-compatible model
 
 ### Contributing
 
@@ -326,6 +351,210 @@ make lint
 4. Пушнете към branch-а (`git push origin feature/amazing-feature`)
 5. Отворете Pull Request
 
+### Съвместимост с модели
+
+GoCode автоматично разпознава дали модел поддържа извикване на функции (инструменти):
+
+#### ✅ Модели с поддръжка на инструменти
+- `llama3.2` (всички варианти: 1b, 3b, latest)
+- `qwen2.5-coder`
+- `mistral` (latest)
+
+#### ❌ Модели без поддръжка на инструменти
+- `qwen3-coder:latest` (само чат)
+- Повечето стари модели
+
+При използване на модели без поддръжка на инструменти, GoCode работи като стандартен чат интерфейс.
+
 ### Лиценз
 
 MIT Лиценз - вижте LICENSE файла за подробности
+
+---
+
+<a name="russian"></a>
+## 🇷🇺 Русский
+
+Модульный CLI-инструмент на основе Go для взаимодействия с моделями Ollama, с возможностью вызова инструментов и настраиваемым выбором модели.
+
+### Возможности
+
+- 🎯 Модульная архитектура с отдельными пакетами для конфигурации, инструментов и Ollama клиента
+- 🔧 Встроенные инструменты: create_file, run_command, read_file, edit_file, search_files
+- 🚀 Выбор модели во время компиляции или выполнения
+- 🌐 Настраиваемые хост и порт для сервера Ollama
+- 🎨 Цветной вывод в терминале
+- ⚡ Быстрый и легкий
+
+### Установка
+
+```bash
+# Клонируйте репозиторий
+git clone https://github.com/katehonz/gocode.git
+cd gocode
+
+# Установите зависимости
+go mod download
+
+# Соберите с моделью по умолчанию (qwen3-coder:latest)
+make build
+
+# Или соберите с конкретной моделью
+make build MODEL=llama3.2
+```
+
+### Опции сборки
+
+#### Сборка с конкретной моделью
+
+```bash
+# Соберите с разными моделями
+make build-qwen     # Создает gocode-qwen с моделью Qwen
+make build-llama    # Создает gocode-llama с моделью Llama
+make build-gemma    # Создает gocode-gemma с моделью Gemma
+make build-mistral  # Создает gocode-mistral с моделью Mistral
+make build-phi      # Создает gocode-phi с моделью Phi
+
+# Соберите все варианты
+make build-all
+```
+
+#### Пользовательская сборка с выбором модели
+
+```bash
+# Соберите с пользовательской моделью во время компиляции
+go build -ldflags "-X github.com/katehonz/gocode/config.BuildModel=your-model" -o gocode
+```
+
+### Использование
+
+#### Базовое использование
+
+```bash
+# Запустите с настройками по умолчанию
+./gocode
+
+# Запустите с пользовательскими хостом и портом
+./gocode --host 192.168.1.100 --port 11434
+
+# Запустите с другой моделью (переопределяет модель компиляции)
+./gocode --model llama3.2
+
+# Включите режим отладки
+./gocode --debug
+
+# Для больших моделей (увеличьте тайм-аут)
+./gocode --timeout 600 --model qwen3-coder:latest
+```
+
+#### Переменные окружения
+
+```bash
+# Установите хост Ollama (по умолчанию: 127.0.0.1)
+export OLLAMA_HOST=192.168.1.100
+
+# Установите порт Ollama (по умолчанию: 11434)
+export OLLAMA_PORT=11434
+
+# Установите модель (по умолчанию: qwen3-coder:latest)
+export OLLAMA_MODEL=llama3.2
+
+# Включите режим отладки
+export DEBUG=true
+
+# Установите тайм-аут для больших моделей (в секундах)
+export OLLAMA_TIMEOUT=600
+
+./gocode
+```
+
+#### Использование Makefile
+
+```bash
+# Запустите с переменными окружения
+make run OLLAMA_HOST=192.168.1.100 OLLAMA_PORT=11434
+```
+
+### Доступные инструменты
+
+При использовании моделей, поддерживающих вызов функций, GoCode предоставляет следующие инструменты:
+
+1. **create_file** - Создание новых файлов с содержимым
+2. **run_command** - Выполнение безопасных shell команд (ls, pwd, echo, cat, grep, find, go, make, git)
+3. **read_file** - Чтение содержимого файлов
+4. **edit_file** - Редактирование файлов путем замены содержимого
+5. **search_files** - Поиск файлов с помощью grep
+
+*Примечание: Инструменты доступны только с совместимыми моделями (см. Совместимость моделей ниже)*
+
+### Структура проекта
+
+```
+gocode/
+├── main.go              # Основная точка входа
+├── config/
+│   └── config.go        # Управление конфигурацией
+├── ollama/
+│   └── client.go        # Ollama API клиент
+├── tools/
+│   └── tools.go         # Определения и выполнение инструментов
+├── go.mod               # Файл модуля Go
+├── go.sum               # Зависимости Go
+├── Makefile             # Автоматизация сборки
+└── README.md            # Этот файл
+```
+
+### Разработка
+
+```bash
+# Форматирование кода
+make fmt
+
+# Запуск тестов
+make test
+
+# Очистка артефактов сборки
+make clean
+
+# Установка golangci-lint и запуск проверки
+make lint
+```
+
+### Безопасность
+
+Инструмент включает проверки безопасности для выполнения команд. Разрешены только команды из белого списка:
+- ls, pwd, echo, cat, grep, find
+- go, make, git
+
+### Совместимость моделей
+
+GoCode автоматически определяет, поддерживает ли модель вызов функций (инструменты):
+
+#### ✅ Модели с поддержкой инструментов
+- `llama3.2` (все варианты: 1b, 3b, latest)
+- `qwen2.5-coder`
+- `mistral` (latest)
+
+#### ❌ Модели без поддержки инструментов
+- `qwen3-coder:latest` (только чат)
+- Большинство старых моделей
+
+При использовании моделей без поддержки инструментов, GoCode работает как стандартный чат-интерфейс.
+
+### Требования
+
+- Go 1.21 или выше
+- Ollama, запущенная локально или удаленно
+- Любая совместимая с Ollama модель
+
+### Участие в проекте
+
+1. Сделайте форк репозитория
+2. Создайте ветку для вашей функции (`git checkout -b feature/amazing-feature`)
+3. Зафиксируйте ваши изменения (`git commit -m 'Добавить потрясающую функцию'`)
+4. Отправьте в ветку (`git push origin feature/amazing-feature`)
+5. Откройте Pull Request
+
+### Лицензия
+
+MIT Лицензия - смотрите файл LICENSE для подробностей
